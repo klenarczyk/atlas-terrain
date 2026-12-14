@@ -1,4 +1,5 @@
-﻿using Atlas.App;
+﻿using System.Reflection;
+using Atlas.App;
 using Atlas.Core.Configuration;
 using Atlas.Engine.Platform;
 

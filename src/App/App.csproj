@@ -21,4 +21,8 @@
     <PackageReference Include="Silk.NET.Windowing" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <AssemblyMetadata Include="SourceShaderDir" Value="$(MSBuildProjectDirectory)\Shaders" />
+  </ItemGroup>
+  
 </Project>
