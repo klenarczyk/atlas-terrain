@@ -7,6 +7,7 @@ public sealed class AtmosphereSettings
 {  
     public float SunAzimuth { get; set; } = 48.0f;
     public float SunElevation { get; set; } = 22.0f;
+    public float FogDensity { get; set; } = 0.0001f;
   
     [JsonIgnore]  
     public Vector3 SunDirection  

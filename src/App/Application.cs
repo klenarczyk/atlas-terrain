@@ -67,7 +67,7 @@ public class Application : IDisposable
         _worldShader = new ShaderProgram(
             _gl,
             _paths.Shader("fullscreen.vert"),
-            _paths.Shader("demo_world.frag")
+            _paths.Shader("mountains.frag")
         );
 
         _quad = new FullScreenQuad(_gl);
@@ -87,13 +87,22 @@ public class Application : IDisposable
 
         _worldShader.Use();
         _worldShader.SetUniform("uResolution", new Vector2(_window.Size.X, _window.Size.Y));
+        _worldShader.SetUniform("uRenderDist", _config.Camera.MaxRenderDistance);
+        _worldShader.SetUniform("uFov", _camera.Fov);
+        
         _worldShader.SetUniform("uCamPos", _camera.Position);
         _worldShader.SetUniform("uCamForward", _camera.Forward);
         _worldShader.SetUniform("uCamRight", _camera.Right);
         _worldShader.SetUniform("uCamUp", _camera.Up);
-        _worldShader.SetUniform("uFov", _camera.Fov);
-        _worldShader.SetUniform("uSunDir", _config.Atmosphere.SunDirection);
+        
+        _worldShader.SetUniform("uSeed", _config.Terrain.Seed);
+        _worldShader.SetUniform("uOctaves", _config.Terrain.FbmOctaves);
+        _worldShader.SetUniform("uTerrainScale", _config.Terrain.Scale);
+        _worldShader.SetUniform("uMaxHeight", _config.Terrain.MaxHeight);
 
+        _worldShader.SetUniform("uSunDir", _config.Atmosphere.SunDirection);
+        _worldShader.SetUniform("uFogDensity", _config.Atmosphere.FogDensity);
+        
         _quad.Draw();
         RenderDebugUi(delta);
         _imgui.Render();
@@ -109,7 +118,7 @@ public class Application : IDisposable
 
         if (ImGui.Button("Reset Position"))
         {
-            _camera.Position = new Vector3(0f, 12f, -25f);
+            _camera.Position = new Vector3(0f, 90f, -25f);
             _camera.Yaw = 90f;
             _camera.Pitch = -12f;
             _camera.Rotate(0f, 0f);
