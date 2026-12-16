@@ -6,5 +6,5 @@ public sealed class CameraSettings
     public float MoveSpeed { get; set; } = 40.0f;
     public float BoostMultiplier { get; set; } = 4.0f;
     public float LookSensitivity { get; set; } = 0.12f;
-    public float MaxRenderDistance { get; set; } = 2500.0f; // 2500 -> 20000
+    public float MaxRenderDistance { get; set; } = 20000.0f; // 2500 -> 20000
 }

@@ -7,7 +7,7 @@ public class Camera
 {
     private readonly CameraSettings _settings;
 
-    public Vector3 Position { get; set; } = new(0f, 90f, -25f);
+    public Vector3 Position { get; set; } = new(0f, 250f, -25f);
     public float Yaw { get; set; } = 90f;
     public float Pitch { get; set; } = -12f;
     
