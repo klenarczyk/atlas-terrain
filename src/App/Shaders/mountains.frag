@@ -19,6 +19,14 @@ uniform float uFogDensity;
 
 out vec4 FragColor;
 
+// - Constants -
+
+const mat2 OCTAVE_ROTATION = mat2(0.8, -0.6, 0.6, 0.8);
+const float LACUNARITY = 2.02;
+const float GAIN = 0.5;
+
+const float CLOUD_HEIGHT = 4500.0;
+
 // - Noise & Hashing -
 
 float hash(ivec2 gridCell)
@@ -65,10 +73,6 @@ vec3 noised(vec2 xz)
 
 // - Terrain -
 
-const mat2 OCTAVE_ROTATION = mat2(0.8, -0.6, 0.6, 0.8);
-const float LACUNARITY = 2.02;
-const float GAIN = 0.5;
-
 float sampleTerrainHeight(vec2 xz, float viewDist, float pixelScale)
 {
     vec2 pos = xz * uTerrainScale;
@@ -79,7 +83,7 @@ float sampleTerrainHeight(vec2 xz, float viewDist, float pixelScale)
     // World-space width of one pixel at distance viewDist
     float pixelFootprint = max(viewDist * pixelScale, 0.0001);
 
-    for (int i = 0; i < 12; i++)
+    for (int i = 0; i < uOctaves; i++)
     {
         // Stop once octave features become smaller than ~1.5 pixels (Nyquist limit)
         float nyquistRatio = freq * pixelFootprint;
@@ -146,7 +150,6 @@ vec3 evalClearSky(vec3 rayDir, vec3 sunDir)
 
 vec3 applyClouds(vec3 skyColor, vec3 rayOrigin, vec3 rayDir, vec3 sunDir, float maxDist)
 {
-    const float CLOUD_HEIGHT = 4500.0;
     if (rayDir.y > 0.01 && rayOrigin.y < CLOUD_HEIGHT)
     {
         float cloudDist = (CLOUD_HEIGHT - rayOrigin.y) / rayDir.y;

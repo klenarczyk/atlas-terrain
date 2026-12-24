@@ -57,13 +57,15 @@ public class Application : IDisposable
 
     public void Run() => _window.Run();
 
-    private void OnLoad()
+    private unsafe void OnLoad()
     {
         _gl = _window.CreateOpenGL();
         _input = _window.CreateInput();
         _imgui = new ImGuiController(_gl, _window, _input);
         _movementController = new MovementController(_camera, _input);
 
+        ImGui.GetIO().NativePtr->IniFilename = null;
+        
         _worldShader = new ShaderProgram(
             _gl,
             _paths.Shader("fullscreen.vert"),
@@ -109,23 +111,78 @@ public class Application : IDisposable
     }
 
     private void RenderDebugUi(double delta)
-    {
-        ImGui.Begin("Debug");
-        ImGui.Text($"FPS: {1.0 / delta:F0}");
-        ImGui.Text($"Pos (X, Y, Z): {_camera.Position.X:F1}, {_camera.Position.Y:F1}, {_camera.Position.Z:F1}");
-        ImGui.Text($"Yaw: {_camera.Yaw:F1}° | Pitch: {_camera.Pitch:F1}°");
-        ImGui.Separator();
+{
+    ImGui.Begin("Debug");
+    ImGui.Text($"FPS: {1.0 / delta:F0}");
+    ImGui.Text($"Pos: {_camera.Position.X:F1}, {_camera.Position.Y:F1}, {_camera.Position.Z:F1}");
+    ImGui.Text($"Yaw: {_camera.Yaw:F1}° | Pitch: {_camera.Pitch:F1}°");
 
-        if (ImGui.Button("Reset Position"))
-        {
-            _camera.Position = new Vector3(0f, 90f, -25f);
-            _camera.Yaw = 90f;
-            _camera.Pitch = -12f;
-            _camera.Rotate(0f, 0f);
-        }
-        
-        ImGui.End();
+    if (ImGui.Button("Reset"))
+    {
+        _config.Terrain = new TerrainSettings();
+        _config.Atmosphere = new AtmosphereSettings();
     }
+
+    ImGui.Separator();
+
+    // Camera
+    if (ImGui.CollapsingHeader("Camera", ImGuiTreeNodeFlags.DefaultOpen))
+    {
+        var renderDist = _config.Camera.MaxRenderDistance;
+        if (ImGui.SliderFloat("Render Distance", ref renderDist, 1000.0f, 50000.0f, "%.0f"))
+            _config.Camera.MaxRenderDistance = renderDist;
+
+        var moveSpeed = _config.Camera.MoveSpeed;
+        if (ImGui.SliderFloat("Speed", ref moveSpeed, 5.0f, 200.0f, "%.1f"))
+            _config.Camera.MoveSpeed = moveSpeed;
+
+        var boost = _config.Camera.BoostMultiplier;
+        if (ImGui.SliderFloat("Boost Multiplier", ref boost, 1.0f, 10.0f, "%.1f"))
+            _config.Camera.BoostMultiplier = boost;
+
+        var sensitivity = _config.Camera.LookSensitivity;
+        if (ImGui.SliderFloat("Sensitivity", ref sensitivity, 0.01f, 0.5f, "%.2f"))
+            _config.Camera.LookSensitivity = sensitivity;
+    }
+
+    // Terrain
+    if (ImGui.CollapsingHeader("Terrain", ImGuiTreeNodeFlags.DefaultOpen))
+    {
+        var seed = _config.Terrain.Seed;
+        if (ImGui.InputInt("Seed", ref seed))
+            _config.Terrain.Seed = seed;
+
+        var octaves = _config.Terrain.FbmOctaves;
+        if (ImGui.SliderInt("FBM Octaves", ref octaves, 1, 20))
+            _config.Terrain.FbmOctaves = octaves;
+
+        var scale = _config.Terrain.Scale;
+        if (ImGui.SliderFloat("Scale", ref scale, 0.0001f, 0.01f, "%.5f", ImGuiSliderFlags.Logarithmic))
+            _config.Terrain.Scale = scale;
+
+        var maxHeight = _config.Terrain.MaxHeight;
+        if (ImGui.SliderFloat("Max Height", ref maxHeight, 50.0f, 1500.0f, "%.1f"))
+            _config.Terrain.MaxHeight = maxHeight;
+    }
+
+    // Atmosphere
+    if (ImGui.CollapsingHeader("Atmosphere", ImGuiTreeNodeFlags.DefaultOpen))
+    {
+        var azimuth = _config.Atmosphere.SunAzimuth;
+        if (ImGui.SliderFloat("Sun Azimuth", ref azimuth, 0.0f, 360.0f, "%.1f°"))
+            _config.Atmosphere.SunAzimuth = azimuth;
+
+        var elevation = _config.Atmosphere.SunElevation;
+        if (ImGui.SliderFloat("Sun Elevation", ref elevation, -10.0f, 90.0f, "%.1f°"))
+            _config.Atmosphere.SunElevation = elevation;
+
+        var fogDensity = _config.Atmosphere.FogDensity;
+        if (ImGui.SliderFloat("Fog Density", ref fogDensity, 0.0f, 0.005f, "%.6f", ImGuiSliderFlags.Logarithmic))
+            _config.Atmosphere.FogDensity = fogDensity;
+    }
+
+    ImGui.End();
+}
 
     private void OnClosing()
     {
