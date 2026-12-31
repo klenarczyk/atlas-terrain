@@ -77,6 +77,7 @@ float sampleTerrainHeight(vec2 xz, float viewDist, float pixelScale)
 {
     vec2 pos = xz * uTerrainScale;
     float elevation = 0.0;
+    vec2 derivSum = vec2(0.0);
     float amp = 1.0;
     float freq = uTerrainScale;
     
@@ -92,13 +93,21 @@ float sampleTerrainHeight(vec2 xz, float viewDist, float pixelScale)
         float lodFade = 1.0 - smoothstep(0.35, 0.65, nyquistRatio);
         
         vec3 noiseSample = noised(pos);
-        elevation += amp * mix(0.5, noiseSample.x, lodFade);
+        float val = mix(0.5, noiseSample.x, lodFade);
+        vec2 deriv = noiseSample.yz * lodFade;
+
+        derivSum += deriv;
+        elevation += amp * val / (1.0 + dot(derivSum, derivSum) * 0.5); // Flatten steep slopes & sharpen ridges
         
         amp *= GAIN;
         freq *= LACUNARITY;
         pos = OCTAVE_ROTATION * pos * LACUNARITY;
     }
 
+    // Carve flat valleys and steep cliff walls
+    float cliffy = smoothstep(0.25, 0.8, elevation);
+    elevation = mix(elevation, cliffy, 0.1);
+    
     return pow(max(elevation, 0.0), 1.35) * uMaxHeight;
 }
 
@@ -308,7 +317,7 @@ void main()
         vec3 fogColor = mix(vec3(0.18, 0.36, 0.68), vec3(0.55, 0.68, 0.85), pow(1.0 - max(rayDir.y, 0.0), 3.0));
         fogColor += vec3(0.45, 0.32, 0.18) * pow(rDotL, 8.0);
 
-        color = mix(clearSky, color, transmittance);
+        color = mix(fogColor, color, transmittance);
     }
     else
     {
